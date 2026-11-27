@@ -1,0 +1,5 @@
+[component]
+name = "SigmaOS-grafana"
+version = "0.1.0"
+category = "bi-analytics"
+description = "Grafana dashboard provisioning for SigmaOS"
