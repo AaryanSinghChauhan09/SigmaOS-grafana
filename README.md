@@ -5,8 +5,15 @@
 Part of [SigmaOS](https://github.com/AaryanSinghChauhan09/Sigma).
 
 ## Usage
-```bash
-sigmaos-grafana --help
+```sh
+usage: sigmaos-grafana <command> [args]
+commands:
+  datasource add <name> <type> <url>
+  datasources
+  dashboard add <uid> <title> <folder>
+  panel add <uid> <panel-name>
+  dashboard get <uid>
+  dashboards
 ```
 
 ## License
