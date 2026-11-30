@@ -111,4 +111,59 @@ mod tests {
         // Assert
         assert!(matches!(result, Err(GrafanaError::InvalidConfig(_))));
     }
+
+    #[test]
+    fn test_add_dashboard_and_get_aaa() {
+        // Arrange
+        let mut mgr = GrafanaManager::new();
+        let mut d = Dashboard::new("dash-1", "Overview", "General");
+        d.add_panel("Requests/sec");
+        // Act
+        mgr.add_dashboard(d);
+        let got = mgr.get_dashboard("dash-1").unwrap();
+        // Assert
+        assert_eq!(got.title, "Overview");
+        assert_eq!(got.panels.len(), 1);
+        assert_eq!(got.folder, "General");
+    }
+
+    #[test]
+    fn test_list_dashboards_aaa() {
+        // Arrange
+        let mut mgr = GrafanaManager::new();
+        mgr.add_dashboard(Dashboard::new("d1", "One", "F"));
+        mgr.add_dashboard(Dashboard::new("d2", "Two", "F"));
+        // Act / Assert
+        assert_eq!(mgr.list_dashboards().len(), 2);
+    }
+
+    #[test]
+    fn test_all_datasource_types_accepted_aaa() {
+        // Arrange / Act / Assert
+        for t in [DatasourceType::Prometheus, DatasourceType::Loki, DatasourceType::Postgres, DatasourceType::InfluxDB] {
+            let ds = Datasource::new("ds", t, "http://x").unwrap();
+            assert!(!ds.is_default);
+        }
+    }
+
+    #[test]
+    fn test_dashboard_fields_defaults_aaa() {
+        // Arrange / Act
+        let d = Dashboard::new("uid", "Title", "Folder");
+        // Assert
+        assert!(d.panels.is_empty());
+        assert_eq!(d.uid, "uid");
+        assert_eq!(d.folder, "Folder");
+    }
+
+    #[test]
+    fn test_datasource_fields_preserved_aaa() {
+        // Arrange / Act
+        let ds = Datasource::new("prom", DatasourceType::Prometheus, "http://localhost:9090").unwrap();
+        // Assert
+        assert_eq!(ds.name, "prom");
+        assert_eq!(ds.url, "http://localhost:9090");
+        assert_eq!(ds.ds_type, DatasourceType::Prometheus);
+    }
+
 }
