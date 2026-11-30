@@ -3,8 +3,8 @@
 //! Backed by `sigmaos_grafana::{Dashboard, Datasource, DatasourceType, GrafanaManager}`.
 //! State persists as JSON under `$XDG_STATE_HOME/sigmaos/grafana.json`.
 
-use sigmaos_grafana::{Dashboard, Datasource, DatasourceType, GrafanaManager};
 use serde::{Deserialize, Serialize};
+use sigmaos_grafana::{Dashboard, Datasource, DatasourceType, GrafanaManager};
 use std::env;
 use std::fs;
 use std::path::PathBuf;
@@ -20,7 +20,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -88,7 +90,8 @@ fn main() {
                 if args.len() != 5 {
                     return Err("usage: sigmaos-grafana datasource add <name> <type> <url>".into());
                 }
-                let ds = Datasource::new(&args[2], parse_type(&args[3])?, &args[4]).map_err(|e| e.to_string())?;
+                let ds = Datasource::new(&args[2], parse_type(&args[3])?, &args[4])
+                    .map_err(|e| e.to_string())?;
                 state.datasources.retain(|d| d.name != ds.name);
                 state.datasources.push(ds);
                 save(&state)?;
@@ -96,16 +99,25 @@ fn main() {
             }
             ("datasources", _) => {
                 for d in manager(&state).list_datasources() {
-                    println!("{} [{}] {}{}", d.name, format!("{:?}", d.ds_type).to_lowercase(),
-                        d.url, if d.is_default { " [default]" } else { "" });
+                    println!(
+                        "{} [{}] {}{}",
+                        d.name,
+                        format!("{:?}", d.ds_type).to_lowercase(),
+                        d.url,
+                        if d.is_default { " [default]" } else { "" }
+                    );
                 }
             }
             ("dashboard", Some("add")) => {
                 if args.len() != 5 {
-                    return Err("usage: sigmaos-grafana dashboard add <uid> <title> <folder>".into());
+                    return Err(
+                        "usage: sigmaos-grafana dashboard add <uid> <title> <folder>".into(),
+                    );
                 }
                 state.dashboards.retain(|d| d.uid != args[2]);
-                state.dashboards.push(Dashboard::new(&args[2], &args[3], &args[4]));
+                state
+                    .dashboards
+                    .push(Dashboard::new(&args[2], &args[3], &args[4]));
                 save(&state)?;
                 println!("dashboard '{}' added", args[2]);
             }
@@ -113,7 +125,10 @@ fn main() {
                 if args.len() != 4 {
                     return Err("usage: sigmaos-grafana panel add <uid> <panel-name>".into());
                 }
-                let d = state.dashboards.iter_mut().find(|d| d.uid == args[2])
+                let d = state
+                    .dashboards
+                    .iter_mut()
+                    .find(|d| d.uid == args[2])
                     .ok_or_else(|| format!("dashboard '{}' not found", args[2]))?;
                 d.add_panel(&args[3]);
                 save(&state)?;
@@ -135,7 +150,13 @@ fn main() {
             }
             ("dashboards", _) => {
                 for d in manager(&state).list_dashboards() {
-                    println!("{} [{}] {} ({} panels)", d.uid, d.folder, d.title, d.panels.len());
+                    println!(
+                        "{} [{}] {} ({} panels)",
+                        d.uid,
+                        d.folder,
+                        d.title,
+                        d.panels.len()
+                    );
                 }
             }
             (other, _) => return Err(format!("unknown command: {other}")),

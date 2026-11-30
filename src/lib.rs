@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! SigmaOS Grafana integration: dashboard and datasource provisioning.
 
-use thiserror::Error;
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum GrafanaError {
@@ -32,8 +32,15 @@ pub struct Datasource {
 
 impl Datasource {
     pub fn new(name: &str, ds_type: DatasourceType, url: &str) -> Result<Self, GrafanaError> {
-        if url.is_empty() { return Err(GrafanaError::InvalidConfig("url cannot be empty".into())); }
-        Ok(Self { name: name.to_string(), ds_type, url: url.to_string(), is_default: false })
+        if url.is_empty() {
+            return Err(GrafanaError::InvalidConfig("url cannot be empty".into()));
+        }
+        Ok(Self {
+            name: name.to_string(),
+            ds_type,
+            url: url.to_string(),
+            is_default: false,
+        })
     }
 }
 
@@ -47,9 +54,16 @@ pub struct Dashboard {
 
 impl Dashboard {
     pub fn new(uid: &str, title: &str, folder: &str) -> Self {
-        Self { uid: uid.to_string(), title: title.to_string(), panels: Vec::new(), folder: folder.to_string() }
+        Self {
+            uid: uid.to_string(),
+            title: title.to_string(),
+            panels: Vec::new(),
+            folder: folder.to_string(),
+        }
     }
-    pub fn add_panel(&mut self, panel: &str) { self.panels.push(panel.to_string()); }
+    pub fn add_panel(&mut self, panel: &str) {
+        self.panels.push(panel.to_string());
+    }
 }
 
 pub struct GrafanaManager {
@@ -58,18 +72,37 @@ pub struct GrafanaManager {
 }
 
 impl GrafanaManager {
-    pub fn new() -> Self { Self { datasources: Vec::new(), dashboards: Vec::new() } }
-    pub fn add_datasource(&mut self, ds: Datasource) { self.datasources.push(ds); }
-    pub fn add_dashboard(&mut self, d: Dashboard) { self.dashboards.push(d); }
+    pub fn new() -> Self {
+        Self {
+            datasources: Vec::new(),
+            dashboards: Vec::new(),
+        }
+    }
+    pub fn add_datasource(&mut self, ds: Datasource) {
+        self.datasources.push(ds);
+    }
+    pub fn add_dashboard(&mut self, d: Dashboard) {
+        self.dashboards.push(d);
+    }
     pub fn get_dashboard(&self, uid: &str) -> Result<&Dashboard, GrafanaError> {
-        self.dashboards.iter().find(|d| d.uid == uid)
+        self.dashboards
+            .iter()
+            .find(|d| d.uid == uid)
             .ok_or_else(|| GrafanaError::DashboardNotFound(uid.to_string()))
     }
-    pub fn list_datasources(&self) -> &[Datasource] { &self.datasources }
-    pub fn list_dashboards(&self) -> &[Dashboard] { &self.dashboards }
+    pub fn list_datasources(&self) -> &[Datasource] {
+        &self.datasources
+    }
+    pub fn list_dashboards(&self) -> &[Dashboard] {
+        &self.dashboards
+    }
 }
 
-impl Default for GrafanaManager { fn default() -> Self { Self::new() } }
+impl Default for GrafanaManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -78,7 +111,12 @@ mod tests {
     fn test_add_datasource_aaa() {
         // Arrange
         let mut mgr = GrafanaManager::new();
-        let ds = Datasource::new("prometheus", DatasourceType::Prometheus, "http://localhost:9090").unwrap();
+        let ds = Datasource::new(
+            "prometheus",
+            DatasourceType::Prometheus,
+            "http://localhost:9090",
+        )
+        .unwrap();
         // Act
         mgr.add_datasource(ds);
         // Assert
@@ -140,7 +178,12 @@ mod tests {
     #[test]
     fn test_all_datasource_types_accepted_aaa() {
         // Arrange / Act / Assert
-        for t in [DatasourceType::Prometheus, DatasourceType::Loki, DatasourceType::Postgres, DatasourceType::InfluxDB] {
+        for t in [
+            DatasourceType::Prometheus,
+            DatasourceType::Loki,
+            DatasourceType::Postgres,
+            DatasourceType::InfluxDB,
+        ] {
             let ds = Datasource::new("ds", t, "http://x").unwrap();
             assert!(!ds.is_default);
         }
@@ -159,11 +202,11 @@ mod tests {
     #[test]
     fn test_datasource_fields_preserved_aaa() {
         // Arrange / Act
-        let ds = Datasource::new("prom", DatasourceType::Prometheus, "http://localhost:9090").unwrap();
+        let ds =
+            Datasource::new("prom", DatasourceType::Prometheus, "http://localhost:9090").unwrap();
         // Assert
         assert_eq!(ds.name, "prom");
         assert_eq!(ds.url, "http://localhost:9090");
         assert_eq!(ds.ds_type, DatasourceType::Prometheus);
     }
-
 }
