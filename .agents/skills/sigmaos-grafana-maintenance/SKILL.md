@@ -1,6 +1,6 @@
 ---
 name: sigmaos-grafana-maintenance
-description: Maintain SigmaOS-grafana (system): Grafana dashboard provisioning for SigmaOS
+description: "Maintain SigmaOS-grafana (system): Grafana dashboard provisioning for SigmaOS"
 ---
 
 # SigmaOS-grafana Maintenance & Parity Skill
