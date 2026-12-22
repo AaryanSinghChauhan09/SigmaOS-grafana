@@ -6,7 +6,7 @@ Grafana dashboard provisioning for SigmaOS
 
 SigmaOS-grafana is a SigmaOS component. **Category:** bi-analytics
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-grafana`
 
 **Depends on:** (none)
 
