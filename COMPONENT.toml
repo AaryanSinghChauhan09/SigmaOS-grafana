@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-grafana"
 version = "0.1.0"
-category = "bi-analytics"
+category = "Applications"
 description = "Grafana dashboard provisioning for SigmaOS"
 language = "rust"
 license = "GPL-3.0-or-later"
